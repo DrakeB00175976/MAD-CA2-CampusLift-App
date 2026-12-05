@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, Button } from "react-native";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "./firebase";
+import { View, Text, ScrollView, Button, Alert, Platform } from "react-native";
+import { collection, getDocs, query, where, addDoc } from "firebase/firestore";
+import { db, auth } from "./firebase";
 
 export default function FindLiftScreen({ navigation }) {
 
@@ -10,6 +10,14 @@ export default function FindLiftScreen({ navigation }) {
     useEffect(() => {
         loadLifts();
     }, []);
+
+    const showMessage = (message) => {
+        if (Platform.OS === "web") {
+            window.alert(message);
+        } else {
+            Alert.alert(message);
+        }
+    };
 
     const loadLifts = async () => {
         try {
@@ -29,6 +37,32 @@ export default function FindLiftScreen({ navigation }) {
 
         } catch (error) {
             console.log(error.message);
+        }
+    };
+
+    const bookLift = async (lift) => {
+
+        if (!auth.currentUser) {
+            showMessage("Please log in first.");
+            return;
+        }
+
+        try {
+            await addDoc(collection(db, "bookings"), {
+                liftId: lift.id,
+                studentId: auth.currentUser.uid,
+                driverId: lift.userId,
+                departure: lift.departure,
+                destination: lift.destination,
+                date: lift.date,
+                time: lift.time,
+                status: "requested"
+            });
+
+            showMessage("Lift request submitted successfully!");
+
+        } catch (error) {
+            showMessage(error.message);
         }
     };
 
@@ -59,6 +93,12 @@ export default function FindLiftScreen({ navigation }) {
                     <Text>Date: {lift.date}</Text>
                     <Text>Time: {lift.time}</Text>
                     <Text>Available Seats: {lift.seats}</Text>
+
+                    <Button
+                        title="Book Lift"
+                        onPress={() => bookLift(lift)}
+                        disabled={Number(lift.seats) <= 0}
+                    />
                 </View>
             ))}
 
