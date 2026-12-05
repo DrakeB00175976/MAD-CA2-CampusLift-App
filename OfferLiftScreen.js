@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Button, ScrollView } from "react-native";
+import { collection, addDoc } from "firebase/firestore";
+import { db, auth } from "./firebase";
 
 export default function OfferLiftScreen({ navigation }) {
   const [departure, setDeparture] = useState("");
@@ -7,7 +9,46 @@ export default function OfferLiftScreen({ navigation }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [seats, setSeats] = useState("");
+const publishLift = async () => {
+    if (!departure.trim() || !destination.trim() ||
+        !date.trim() || !time.trim() || !seats.trim()) {
+        alert("Please complete all fields.");
+        return;
+    }
 
+    if (!Number.isInteger(Number(seats)) || Number(seats) < 1) {
+        alert("Please enter a valid number of seats.");
+        return;
+    }
+
+    if (!auth.currentUser) {
+        alert("Please log in first.");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "lifts"), {
+            userId: auth.currentUser.uid,
+            departure: departure,
+            destination: destination,
+            date: date,
+            time: time,
+            seats: Number(seats),
+            status: "available"
+        });
+
+        alert("Lift published successfully!");
+
+        setDeparture("");
+        setDestination("");
+        setDate("");
+        setTime("");
+        setSeats("");
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
   return (
     <ScrollView contentContainerStyle={{
       flexGrow: 1,
@@ -55,7 +96,7 @@ export default function OfferLiftScreen({ navigation }) {
         style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
       />
 
-      <Button title="Publish Lift" />
+      <Button title="Publish Lift" onPress={publishLift} />
 
     </ScrollView>
   );
