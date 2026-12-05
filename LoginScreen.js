@@ -9,9 +9,12 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState("");
 
   const login = () =>
-    signInWithEmailAndPassword(auth, email, password)
-      .then(() => Alert.alert("Logged in!"))
-      .catch((e) => Alert.alert("Error", e.message));
+  signInWithEmailAndPassword(auth, email, password)
+    .then(() => {
+      Alert.alert("Logged in!");
+      navigation.navigate("Info");
+    })
+    .catch((e) => Alert.alert("Error", e.message));
 
   return (
     <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
