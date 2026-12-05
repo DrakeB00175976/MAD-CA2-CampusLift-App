@@ -1,5 +1,8 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Button, Alert, Platform, ScrollView } from "react-native";
+import {
+  View, Text, TextInput, Button, Alert,
+  Platform, ScrollView, Switch
+} from "react-native";
 import { collection, addDoc } from "firebase/firestore";
 import { db, auth } from "./firebase";
 
@@ -10,6 +13,12 @@ export default function DriverScreen() {
   const [vehicle, setVehicle] = useState("");
   const [registration, setRegistration] = useState("");
   const [seats, setSeats] = useState("");
+  const [licenceType, setLicenceType] = useState("");
+  const [licenceCategory, setLicenceCategory] = useState("");
+  const [licenceExpiry, setLicenceExpiry] = useState("");
+  const [insurance, setInsurance] = useState(false);
+  const [nct, setNct] = useState(false);
+  const [declaration, setDeclaration] = useState(false);
 
   const showMessage = (title, message) => {
     if (Platform.OS === "web") {
@@ -21,13 +30,24 @@ export default function DriverScreen() {
 
   const saveDriver = async () => {
     if (!fullName || !campus || !college ||
-        !vehicle || !registration || !seats) {
+        !vehicle || !registration || !seats ||
+        !licenceType || !licenceCategory || !licenceExpiry) {
       showMessage("Missing information", "Please complete all fields.");
       return;
     }
 
     if (!auth.currentUser) {
       showMessage("Error", "Please log in first.");
+      return;
+    }
+
+    if (licenceType.toLowerCase().trim() !== "full") {
+      showMessage("Error", "A full driving licence is required.");
+      return;
+    }
+
+    if (!insurance || !nct || !declaration) {
+      showMessage("Error", "Please confirm all driver safety requirements.");
       return;
     }
 
@@ -45,6 +65,12 @@ export default function DriverScreen() {
         vehicle: vehicle,
         registration: registration,
         seats: Number(seats),
+        licenceType: licenceType,
+        licenceCategory: licenceCategory,
+        licenceExpiry: licenceExpiry,
+        insurance: insurance,
+        nct: nct,
+        declaration: declaration,
         role: "driver"
       });
 
@@ -56,6 +82,12 @@ export default function DriverScreen() {
       setVehicle("");
       setRegistration("");
       setSeats("");
+      setLicenceType("");
+      setLicenceCategory("");
+      setLicenceExpiry("");
+      setInsurance(false);
+      setNct(false);
+      setDeclaration(false);
 
     } catch (error) {
       showMessage("Error", error.message);
@@ -68,6 +100,7 @@ export default function DriverScreen() {
       justifyContent: "center",
       padding: 20
     }}>
+
       <Text style={{ fontSize: 22, marginBottom: 20 }}>
         Driver Information
       </Text>
@@ -93,6 +126,10 @@ export default function DriverScreen() {
         style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
       />
 
+      <Text style={{ fontSize: 20, marginBottom: 10 }}>
+        Vehicle Information
+      </Text>
+
       <TextInput
         placeholder="Vehicle Make and Model"
         value={vehicle}
@@ -115,10 +152,61 @@ export default function DriverScreen() {
         style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
       />
 
+      <Text style={{ fontSize: 20, marginBottom: 10 }}>
+        Driving Licence Information
+      </Text>
+
+      <TextInput
+        placeholder="Licence Type (Full or Learner)"
+        value={licenceType}
+        onChangeText={setLicenceType}
+        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+      />
+
+      <TextInput
+        placeholder="Licence Category (e.g. B)"
+        value={licenceCategory}
+        onChangeText={setLicenceCategory}
+        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+      />
+
+      <TextInput
+        placeholder="Licence Expiry (DD/MM/YYYY)"
+        value={licenceExpiry}
+        onChangeText={setLicenceExpiry}
+        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+      />
+
+      <Text style={{ fontSize: 20, marginBottom: 10 }}>
+        Driver Safety Requirements
+      </Text>
+
+      <Text>I have valid insurance covering this use.</Text>
+      <Switch
+        value={insurance}
+        onValueChange={setInsurance}
+      />
+
+      <Text>My vehicle has a valid NCT or is exempt.</Text>
+      <Switch
+        value={nct}
+        onValueChange={setNct}
+      />
+
+      <Text>
+        I confirm that the information provided is correct
+        and that I am legally permitted to drive.
+      </Text>
+      <Switch
+        value={declaration}
+        onValueChange={setDeclaration}
+      />
+
       <Button
         title="Save Driver Information"
         onPress={saveDriver}
       />
+
     </ScrollView>
   );
 }
