@@ -1,12 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View, Text, TextInput, Button, Alert,
   Platform, ScrollView, Switch
 } from "react-native";
-import { collection, addDoc } from "firebase/firestore";
+import {
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  where
+} from "firebase/firestore";
 import { db, auth } from "./firebase";
 
-export default function DriverScreen() {
+export default function DriverScreen({ navigation }) {
   const [fullName, setFullName] = useState("");
   const [campus, setCampus] = useState("");
   const [college, setCollege] = useState("");
@@ -19,6 +25,32 @@ export default function DriverScreen() {
   const [insurance, setInsurance] = useState(false);
   const [nct, setNct] = useState(false);
   const [declaration, setDeclaration] = useState(false);
+  const [registered, setRegistered] = useState(false);
+  useEffect(() => {
+  checkRegistration();
+}, []);
+
+const checkRegistration = async () => {
+  if (!auth.currentUser) {
+    return;
+  }
+
+  try {
+    const q = query(
+      collection(db, "driverInfo"),
+      where("userId", "==", auth.currentUser.uid)
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+      setRegistered(true);
+    }
+
+  } catch (error) {
+    console.log(error.message);
+  }
+};
 
   const showMessage = (title, message) => {
     if (Platform.OS === "web") {
@@ -76,6 +108,8 @@ export default function DriverScreen() {
 
       showMessage("Success", "Driver information saved!");
 
+      setRegistered(true);
+
       setFullName("");
       setCampus("");
       setCollege("");
@@ -93,7 +127,24 @@ export default function DriverScreen() {
       showMessage("Error", error.message);
     }
   };
+if (registered) {
+  return (
+    <View style={{
+      flex: 1,
+      justifyContent: "center",
+      padding: 20
+    }}>
+      <Text style={{ fontSize: 24, marginBottom: 20 }}>
+        Welcome Driver
+      </Text>
 
+      <Button
+        title="Offer a Lift"
+        onPress={() => navigation.navigate("OfferLift")}
+      />
+    </View>
+  );
+}
   return (
     <ScrollView contentContainerStyle={{
       flexGrow: 1,
@@ -206,6 +257,8 @@ export default function DriverScreen() {
         title="Save Driver Information"
         onPress={saveDriver}
       />
+
+      
 
     </ScrollView>
   );
