@@ -5,18 +5,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoginScreen from './LoginScreen';
 import RegisterScreen from './RegisterScreen';
-
-import { View, Text, StyleSheet } from 'react-native';
+import InfoScreen from './InforScreen';
 
 const Stack = createNativeStackNavigator();
-
-function InfoScreen() {
-  return (
-    <View style={styles.container}>
-      <Text>CampusLift Information</Text>
-    </View>
-  );
-}
 
 export default function App() {
   return (
@@ -42,12 +33,3 @@ export default function App() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
