@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginScreen from './LoginScreen';
 import RegisterScreen from './RegisterScreen';
 import InfoScreen from './InforScreen';
+import RoleScreen from "./RoleScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -15,6 +16,7 @@ export default function App() {
       <StatusBar style="auto" />
 
       <Stack.Navigator initialRouteName="Login">
+        <Stack.Screen name="Role" component={RoleScreen} />
         <Stack.Screen
           name="Login"
           component={LoginScreen}
