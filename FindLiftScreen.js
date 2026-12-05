@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, Button, Alert, Platform } from "react-native";
 import { collection, getDocs, query, where, addDoc } from "firebase/firestore";
@@ -51,6 +52,7 @@ export default function FindLiftScreen({ navigation }) {
             await addDoc(collection(db, "bookings"), {
                 liftId: lift.id,
                 studentId: auth.currentUser.uid,
+                studentEmail: auth.currentUser.email,
                 driverId: lift.userId,
                 departure: lift.departure,
                 destination: lift.destination,

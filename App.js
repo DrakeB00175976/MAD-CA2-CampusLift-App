@@ -10,7 +10,7 @@ import RoleScreen from "./RoleScreen";
 import DriverScreen from "./DriverScreen";
 import OfferLiftScreen from "./OfferLiftScreen";
 import FindLiftScreen from "./FindLiftScreen";
-
+import ViewBookingsScreen from "./ViewBookingsScreen";
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -47,6 +47,11 @@ export default function App() {
         <Stack.Screen
           name="FindLift"
           component={FindLiftScreen}
+        />
+
+        <Stack.Screen
+          name="ViewBookings"
+          component={ViewBookingsScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>
