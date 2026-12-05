@@ -4,7 +4,7 @@ import { View, Text, TextInput, Button, Alert, Platform } from "react-native";
 import { collection, addDoc } from "firebase/firestore";
 import { db } from "./firebase";
 
-export default function InfoScreen() {
+export default function InfoScreen({ navigation }) {
   const [fullName, setFullName] = useState("");
   const [campus, setCampus] = useState("");
   const [college, setCollege] = useState("");
@@ -74,7 +74,10 @@ export default function InfoScreen() {
         onChangeText={setCollege}
         style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
       />
-
+      <Button
+      title="Find a Lift"
+     onPress={() => navigation.navigate("FindLift")}
+      />
       <Button title="Save Information" onPress={saveInfo} />
     </View>
   );
