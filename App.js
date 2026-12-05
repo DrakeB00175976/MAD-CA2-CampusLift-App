@@ -7,6 +7,7 @@ import LoginScreen from './LoginScreen';
 import RegisterScreen from './RegisterScreen';
 import InfoScreen from './InforScreen';
 import RoleScreen from "./RoleScreen";
+import DriverScreen from "./DriverScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -30,6 +31,11 @@ export default function App() {
         <Stack.Screen
           name="Info"
           component={InfoScreen}
+        />
+
+        <Stack.Screen
+          name="Driver"
+          component={DriverScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>
